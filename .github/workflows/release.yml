@@ -1,0 +1,48 @@
+name: Release
+
+# Si avvia a mano da Actions → Release → Run workflow, scrivendo la versione (es. v1.0.0).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versione della release (es. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Installa Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installa le dipendenze
+        run: npm ci
+
+      - name: Compila
+        run: |
+          if grep -q '"build"' package.json; then
+            npm run build
+          else
+            node build.mjs
+          fi
+
+      - name: Controlla i file compilati
+        run: ls -la dist/
+
+      - name: Crea la release con i file di dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ inputs.version }}" dist/*.js \
+            --target "${{ github.sha }}" \
+            --title "${{ inputs.version }}" \
+            --notes "Release ${{ inputs.version }}"
