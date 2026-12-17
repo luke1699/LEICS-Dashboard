@@ -4,6 +4,14 @@
 
 Il JavaScript decide **come** si vede un componente; i file YAML decidono **cosa** mostra ogni pagina. Nessuna build: modifichi un file e ricarichi il browser.
 
+## Screenshot
+
+<p align="center">
+  <img src="docs/images/home.png" alt="Home di LEICS Dashboard" width="30%">
+  <img src="docs/images/split.png" alt="Pagina Split Settings" width="30%">
+  <img src="docs/images/consumi.png" alt="Pagina Consumi e controllo carichi" width="30%">
+</p>
+
 ## Indice
 
 1. [Cosa è LEICS e cosa è HaCasa Nova](#cosa-è-leics-e-cosa-è-hacasa-nova)
