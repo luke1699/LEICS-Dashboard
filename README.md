@@ -1,199 +1,378 @@
-<div align="center">
+# LEICS Dashboard
 
-<img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/header.webp" alt="HaCasa Nova: a modern, room-first panel for your Home Assistant" width="100%">
+**Pannello per Home Assistant guidato da file YAML.** Fork di [HaCasa Nova](https://github.com/damianeickhoff/HaCasa) (design [Homio](https://github.com/iamtherufus/Homio) di iamtherufus), esteso con pagine, stanze e componenti personalizzati per clima, energia e gestione dei carichi.
 
-**The HaCasa reboot.** A room-first Home Assistant panel, built on the [Homio](https://github.com/iamtherufus/Homio) design by [iamtherufus](https://github.com/iamtherufus).
+Il JavaScript decide **come** si vede un componente; i file YAML decidono **cosa** mostra ogni pagina. Nessuna build: modifichi un file e ricarichi il browser.
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat-square)](https://hacs.xyz/docs/faq/custom_repositories/)
-[![Release](https://img.shields.io/github/v/release/damianeickhoff/HaCasa?style=flat-square&label=release)](https://github.com/damianeickhoff/HaCasa/releases)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.4%2B-18BCF2?style=flat-square)](https://www.home-assistant.io/)
-[![License](https://img.shields.io/github/license/damianeickhoff/HaCasa?style=flat-square)](https://github.com/damianeickhoff/HaCasa/blob/main/LICENSE)
-[![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F2Xgtqm8Xmw%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2&style=flat-square)](https://discord.gg/2Xgtqm8Xmw)
+## Indice
 
-[Documentation](https://damianeickhoff.github.io/HaCasa/) · [Demo video](https://damianeickhoff.github.io/HaCasa/#demo) · [Install](#install) · [Discussions](https://github.com/damianeickhoff/HaCasa/discussions) · [Discord](https://discord.gg/2Xgtqm8Xmw) · [Screenshots](#screenshots) · [HaCasa v2 (legacy)](https://github.com/damianeickhoff/HaCasa/tree/legacy)
+1. [Cosa è LEICS e cosa è HaCasa Nova](#cosa-è-leics-e-cosa-è-hacasa-nova)
+2. [Funzionalità del pannello base](#funzionalità-del-pannello-base)
+3. [Novità LEICS](#novità-leics)
+4. [Struttura dei file](#struttura-dei-file)
+5. [site.yaml](#siteyaml)
+6. [Pagine](#pagine)
+7. [Blocchi](#blocchi)
+8. [Opzioni comuni e template](#opzioni-comuni-e-template)
+9. [Stanze](#stanze)
+10. [Home](#home)
+11. [Pagina Split Settings](#pagina-split-settings)
+12. [Pagina Consumi](#pagina-consumi)
+13. [Pagina Panoramica](#pagina-panoramica)
+14. [Componenti JS](#componenti-js)
+15. [Popup](#popup)
+16. [Entità e helper richiesti](#entità-e-helper-richiesti)
+17. [Installazione](#installazione)
+18. [Configurazione](#configurazione)
+19. [Creare una pagina, una stanza o un componente](#creare-una-pagina-una-stanza-o-un-componente)
+20. [Permessi e limiti](#permessi-e-limiti)
+21. [Risoluzione dei problemi](#risoluzione-dei-problemi)
+22. [Sviluppo](#sviluppo)
+23. [Contribuire, crediti e licenza](#contribuire-crediti-e-licenza)
 
-</div>
+---
 
-<details>
-<summary><b>▶ Watch the 40-second demo</b></summary>
-<br>
-<a href="https://damianeickhoff.github.io/HaCasa/#demo"><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/demo/poster-play.webp" alt="HaCasa Nova: watch the 40-second demo" width="100%"></a>
-</details>
+## Cosa è LEICS e cosa è HaCasa Nova
 
-> ⚠️ **HaCasa Nova is a work in progress and needs testing.** This first release has only been run on a handful of homes, so expect rough edges: things may break or change between versions. Try it next to your current dashboard rather than replacing it, and please [report what you run into](https://github.com/damianeickhoff/HaCasa/issues/new/choose). Known issues are tracked in [#158](https://github.com/damianeickhoff/HaCasa/issues/158).
+| Parte | Origine |
+| --- | --- |
+| Pannello, stanze dalle aree, card, popup, impostazioni per utente, pagine integrate | HaCasa Nova (upstream) |
+| Design, sfondi, vetro smerigliato, navigazione a pillole | Homio |
+| `site.yaml`, pagine, stanze, componenti `split-*`, `consumi-popups`, `distacco-carichi`, `barre`, `diffusore`, `sticky-header` | LEICS |
 
-## Why a reboot?
+## Funzionalità del pannello base
 
-HaCasa started as a set of button-card templates: a calm, good-looking dashboard that the whole household could use. It grew to almost 500 stars, and then it stalled, because every new device meant more YAML and every Home Assistant update risked breaking a template.
+- **Home** con saluto, meteo, avvisi, persone e sicurezza.
+- **Pagine stanza**: una per area, con foto, temperatura, umidità e una striscia di card.
+- **Card**: luci, interruttori, prese smart, media, tapparelle, termostati, ventilatori, serrature, aspirapolvere, telecamere, elettrodomestici, scene e card template.
+- **Pagine integrate**: Sensori, Energia, Automazioni, Telecamere, Sistema.
+- **Attenzione**: dispositivi non disponibili, batterie, aggiornamenti e notifiche.
+- **Popup di dettaglio** per ogni card, con storico delle ultime 24 ore.
+- **Impostazioni per card e per utente**, esportabili in JSON.
+- **Nessuna dipendenza**: niente button-card, card-mod, layout-card né temi.
 
-**HaCasa Nova** keeps the idea and throws out the YAML. It is a single JavaScript file that reads your home straight from Home Assistant:
+## Novità LEICS
 
-- **Your areas become rooms.** Every entity assigned to an area (directly or through its device) shows up on that room's page. Add a lamp in Home Assistant and it appears; no dashboard to edit.
-- **Everything is set up in the panel.** A four-step wizard on first open, then a settings page with tabs. Settings are stored per Home Assistant user, so they follow you to every device and survive updates.
-- **No dependencies.** No button-card, card-mod, layout-card or theme required.
+- **`site.yaml`** come unico punto di controllo: titolo, stanze e ordine, grafici, menu, pagine, componenti.
+- **Pagine YAML** `consumi` e `split` che rimpiazzano le vecchie viste Lovelace.
+- **Stanze personalizzate** da YAML con pillole di stato, card nascoste e card aggiuntive.
+- **Controllo carichi** con distacco automatico in base alla potenza.
+- **Popup dedicati** per clima, timer AC, programmi, consumi e storico.
+- **Editor del calendario settimanale** (helper `schedule`) dentro un popup.
+- **Grafico Andamento elettricità** con flussi e storico 6h / 24h / 7g.
+- **Componenti propri**: barre di avanzamento, scheda diffusore, intestazione fissa.
+- **Template** `[[ entità | decimali ]]` e Jinja `{{ }}`.
+- **Ricaricamento automatico** dei file (`reload`) mentre lavori.
 
-The look comes from [Homio](https://github.com/iamtherufus/Homio) by iamtherufus: big photo backgrounds, frosted-glass cards, a pill navigation and a lot of breathing room. Nova rebuilds that design as a native panel and adds HaCasa's focus on being friendly for everyone in the house.
-
-## Features
-
-| | |
-|---|---|
-| **Home view** | Greeting, date, indoor climate, weather with hourly forecast, a rotating line of things worth knowing (waste pickup, open doors, appointments), status pills and quick actions. |
-| **Room pages** | One page per area with a photo, its temperature and humidity, and a scrolling strip of cards. Swipe or scroll between rooms. |
-| **Cards** | Lights (vertical dimmer, brightness steps or colour dots), switches and smart plugs (live watts, kWh today, timers), media with artwork and transport, covers, thermostats (drag rail, modes, presets), fans, locks, vacuums, humidifiers, cameras, appliances (Home Connect, Miele …: programme, progress, finish time), groups, scenes and Jinja template cards. |
-| **Pages** | Sensors (attention first, per room or per kind, trend bars), Energy (today per hour, biggest consumers), Automations (toggle, errors, last run), Cameras and System (CPU, memory, disk, network, updates). |
-| **Attention** | Unavailable devices, low batteries, pending updates and persistent notifications in one place, with one-tap install for updates. |
-| **Popups** | Every card opens a detailed popup: brightness, colour and colour temperature, climate modes, media volume, history of the last 24 hours, and a shortcut to Home Assistant's own dialog. |
-| **Per-card settings** | Name, icon, tap and hold behaviour, bottom line, custom action buttons and template overrides per card, plus defaults per card type. |
-| **Extras** | Search, presence pill, alarm keypad, doorbell camera popup, light scene presets per room, guest and vacation modes, idle screen, [several languages](https://damianeickhoff.github.io/HaCasa/extras/#language). |
-| **Phone and tablet** | Built for wall tablets and phones alike: the strip becomes a two-column grid on phones. |
-
-## Pages from YAML files
-
-Content and presentation are separate, as in Hugo: YAML files in `/config/www/leics/` say **what** each page shows, JS components say **how**. No build step: the panel reads the files at runtime.
+## Struttura dei file
 
 ```
 /config/www/leics/
-  site.yaml            settings, More menu, which pages / layouts / components to load
-  pages/consumi.yaml   a page: title, icon and a list of blocks (kpis, list, cards, hourly, page, your own …)
-  rooms/home.yaml      the cards of the home view or a room, in order
-  components/barre.js  your own component, loaded without rebuilding
+  site.yaml
+  pages/
+    consumi.yaml        Consumi e controllo carichi
+    split.yaml          Split Settings (/leics/split)
+    panoramica.yaml     esempio con tutti i componenti integrati
+  rooms/
+    home.yaml           schede della home
+    soggiorno.yaml  cucina.yaml  camera_da_letto.yaml
+    cameretta.yaml  bagno.yaml   balcone.yaml  disinpegno.yaml
+  components/
+    barre.js              barre di avanzamento per sensori
+    diffusore.js          scheda per diffusore di essenze
+    sticky-header.js      intestazione fissa in alto
+    split-popups.js       popup clima (timer, soglie, programmi, stanze, contatti)
+    split-calendario.js   editor del calendario settimanale
+    consumi-popups.js     popup consumi (andamento, carichi, allerta, mensili, costi)
 ```
 
-Start from [`examples/leics`](examples/leics) and read [docs/data-driven.md](docs/data-driven.md). Without a `site.yaml` the panel works as before.
+Nel repo: `examples/leics` (esempi), `docs/` (documentazione), `src/` (sorgenti), `theme/`, `icons/`, `dist/` (bundle).
 
-## Screenshots
+## site.yaml
 
-<table>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/room.png" alt="Room page"><br><sub><b>Room page</b> · photo, climate and a strip of cards</sub></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/kitchen.png" alt="Kitchen"><br><sub><b>Appliances and plugs</b> · power strips, dishwasher programme and progress</sub></td>
-  </tr>
-  <tr>
-    <td><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/popup-light.png" alt="Light popup"><br><sub><b>Light popup</b> · brightness, colour and colour temperature</sub></td>
-    <td><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/popup-climate.png" alt="Climate popup"><br><sub><b>Climate popup</b> · target, modes, presets, every room's temperature</sub></td>
-  </tr>
-  <tr>
-    <td><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/sensors.png" alt="Sensors page"><br><sub><b>Sensors</b> · attention first, then every room</sub></td>
-    <td><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/energy.png" alt="Energy page"><br><sub><b>Energy</b> · now, today per hour, biggest consumers</sub></td>
-  </tr>
-  <tr>
-    <td><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/settings.png" alt="Settings"><br><sub><b>Settings</b> · everything in the panel, stored per user</sub></td>
-    <td><img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/wizard.png" alt="Setup wizard"><br><sub><b>First run</b> · a four-step setup</sub></td>
-  </tr>
-</table>
+| Chiave | Funzione |
+| --- | --- |
+| `reload` | Rilegge i file ogni N secondi mentre lavori; `0` = solo all'apertura. |
+| `settings` | Impostazioni del pannello, con le stesse chiavi dell'export JSON. Hanno la precedenza su quelle salvate dall'interfaccia. |
+| `settings.bottomTabs` | Le due scorciatoie nella barra in basso su telefono (`consumi`, `split`). |
+| `settings.title` | Titolo del pannello (qui *Sea House 2*). |
+| `settings.rooms` | Stanze e ordine nella navigazione (id, slug o nome dell'area). |
+| `settings.graphs` | Grafici (`id`, `hours`, `entity`, `name`, `room`) usati dalle card `graph:<id>` delle stanze. |
+| `settings.energy` | Sensori energia (`power`, `today`, `price`), disponibile ma commentato. |
+| `menu` | Voci del menu *Altro*: chiavi di pagina oppure link con `label`, `sub`, `icon`, `path`. |
+| `pages` | Le pagine da caricare (`consumi` = `pages/consumi.yaml`). Una pagina con la chiave di una integrata la sostituisce. |
+| `rooms` | Un file YAML per la home e per ogni stanza. Senza voce, schede automatiche. |
+| `components` | I file JS caricati a runtime. |
 
-<img src="https://raw.githubusercontent.com/damianeickhoff/HaCasa/main/docs/assets/screenshots/phones.png" alt="HaCasa Nova on phones" width="100%">
+Pagine integrate richiamabili nel menu: `energie`, `sensoren`, `automatiseringen`, `cameras`, `systeem`. Una pagina non elencata nel menu resta raggiungibile dal suo URL.
 
-## Install
-
-You need Home Assistant **2024.4 or newer**. HaCasa Nova can run as its own sidebar panel (recommended) or as a card inside a dashboard.
-
-### 1. Download with HACS
-
-1. Open **HACS** in Home Assistant.
-2. Open the menu (⋮, top right) and choose **Custom repositories**.
-3. Add `https://github.com/damianeickhoff/HaCasa` with type **Dashboard**.
-4. Search for **HaCasa Nova**, open it and choose **Download**.
-5. Reload your browser when HACS asks.
-
-<details>
-<summary>Manual download (without HACS)</summary>
-
-1. Download `hacasa-nova.js` from the [latest release](https://github.com/damianeickhoff/HaCasa/releases/latest).
-2. Copy it to `/config/www/hacasa-nova/hacasa-nova.js`.
-3. Use `/local/hacasa-nova/hacasa-nova.js` wherever the steps below say `/hacsfiles/HaCasa/hacasa-nova.js`.
-
-</details>
-
-### 2a. Add it as a sidebar panel (recommended)
-
-Add this to `configuration.yaml` and restart Home Assistant:
+## Pagine
 
 ```yaml
-frontend:
-  extra_module_url:
-    - /hacsfiles/HaCasa/hacasa-nova.js   # loads the HaCasa logo icon for the sidebar
+title: Consumi
+description: potenza, controllo carichi, impostazioni
+icon: mdi:flash-outline
+ha: /energy
+sub: "[[ sensor.energy_power_sh2 | 0 ]] W · [[ sensor.costo_mese_consumi | 2 ]] € questo mese"
 
-panel_custom:
-  - name: hacasa-nova
-    url_path: hacasa
-    sidebar_title: HaCasa
-    sidebar_icon: hacasa:logo
-    module_url: /hacsfiles/HaCasa/hacasa-nova.js
+blocks:
+  - type: sticky-header
+  - type: kpis
+    items: [ ... ]
 ```
 
-**HaCasa** now appears in the sidebar with the HaCasa logo. Open it and the setup wizard starts.
+| Campo | Significato |
+| --- | --- |
+| `title`, `description`, `icon` | Titolo, descrizione breve e icona MDI |
+| `ha` | Percorso di Home Assistant collegato (es. `/energy`) |
+| `sub` | Sottotitolo dinamico, accetta template |
+| `blocks` | Lista ordinata di blocchi |
 
-> 💡 Already have a `frontend:` section (for themes, for example)? Add `extra_module_url` to it instead of adding a second one. Without `extra_module_url` the panel still works; use `sidebar_icon: mdi:home-outline` then, because the logo icon only loads once the panel has been opened.
+Header, navigazione e sfondo li fornisce il pannello. Un blocco sconosciuto o in errore mostra un riquadro rosso con il motivo, la pagina resta in piedi.
 
-The icon works everywhere Home Assistant takes an icon, so `hacasa:logo` can also be used on your own cards.
+## Blocchi
 
-### 2b. Or use it as a dashboard card (no YAML)
+| Blocco | Cosa fa |
+| --- | --- |
+| `kpis` | Tessere di riepilogo con `label`, `name`, `icon`, `value` o `entity`, `unit`, `prefix`, `decimals`, `bar`, `highlight`, `history`. |
+| `heading` | Titolo di sezione (`text`, `sub`). |
+| `pills` | Pillole che accendono/spengono un'entità o eseguono un servizio (`tap: { service, target }`). |
+| `card` | Scheda singola. Schede di fila formano una griglia. `visible` la mostra solo se la condizione vale. |
+| `cards` | Schede generate da `query` (es. tutte le luci accese). |
+| `list` | Righe a mano (`items`) o da `query`, con `row`, `meta`, `empty`. Due liste di fila vanno in colonne affiancate. |
+| `section` | Gruppo di blocchi con un titolo. |
+| `text` | Testo libero. |
+| `hourly` | Grafico orario di una o più entità (`entities`, `meta`). |
+| `page` | Inserisce pezzi di una pagina integrata (`page: energie`, `parts: [kpis]`). |
+| `distacco-carichi` | Controllo del distacco carichi (vedi sotto). |
+| `barre`, `diffusore`, `sticky-header` | Componenti LEICS (vedi [Componenti JS](#componenti-js)). |
 
-HACS registers the file as a dashboard resource for you. Then:
+**`list` con `query`:** filtra per `domain`, `device_class`, `unit`, `min`, `state`, ordina con `sort` (`-value` = decrescente), limita con `limit`, esclude con `exclude`.
 
-1. **Settings → Dashboards → Add dashboard → New dashboard from scratch**, then open it.
-2. Edit the dashboard, change the view type to **Panel (single card)**.
-3. Add a card of type **HaCasa Nova** (or paste the YAML below).
+**`distacco-carichi`:**
 
-```yaml
-type: custom:hacasa-nova-card
+| Parametro | Significato |
+| --- | --- |
+| `title` | Titolo |
+| `house` | `input_select` con la potenza di casa |
+| `limit` | `input_number` con la soglia massima |
+| `numbers` | Soglie e tempi modificabili (`name`, `icon`) |
+| `power` | Schema dei sensori di potenza, `{n}` = numero del carico |
+| `switches` | Schema degli interruttori, `{n}` = numero del carico |
+| `slots` | Numero di carichi gestiti (10) |
+
+## Opzioni comuni e template
+
+| Opzione | Effetto |
+| --- | --- |
+| `highlight: { entity, state }` | Evidenzia se l'entità ha quello stato |
+| `highlight: { entity, state_not: [...] }` | Evidenzia se lo stato non è tra quelli elencati |
+| `highlight: { above: N }` | Evidenzia sopra la soglia |
+| `visible: { entity, state_not }` | Mostra la scheda solo se la condizione vale |
+| `tap` | `{ popup, part }`, `{ page }`, `{ navigate }`, `{ service, target }`, `more-info`, `none` |
+| `decimals`, `unit`, `prefix` | Formattazione del valore |
+| `bar: { max }` | Barra proporzionale al massimo |
+| `history` | Minigrafico |
+
+**Template:**
+
+- `[[ entità | decimali ]]` legge lo stato, con arrotondamento opzionale.
+- `{{ ... }}` è un template Jinja di Home Assistant (richiede un utente amministratore).
+- `$energy.power`, `$energy.today`, `$home.alarm` sono alias di entità configurate nel pannello.
+
+## Stanze
+
+Ogni stanza ha un file in `rooms/`, registrato in `site.yaml → rooms`.
+
+| Chiave | Significato |
+| --- | --- |
+| `mode` | `only` = solo queste schede; `append` = automatiche e poi queste; `prepend` = queste e poi le automatiche |
+| `title` | Rinomina la stanza |
+| `image` | Foto della stanza |
+| `hide` | Schede automatiche da togliere (entità, `device:<id>`, `graph:<id>`) |
+| `pills` | Pillole di stato sotto il titolo, visibili in base a un'altra entità (`visEntity`, `visOp`, `visValue`) |
+| `cards` | Schede: chiavi del pannello (`air`, `scenes`, `presets`), entità, oggetti con impostazioni, componenti |
+
+Stanze configurate:
+
+| Stanza | Contenuto principale |
+| --- | --- |
+| **Soggiorno** | Qualità dell'aria (`prepend`). |
+| **Cucina** | Luce, forno, induzione, lavatrice e microonde con consumo; pillola finestra. |
+| **Camera da letto** | Aria, clima, luci, TV, diffusore, batteria di iPhone e iPad; pillole presenza, movimento e finestra. |
+| **Cameretta** | Aria (solo con il sensore IAQ), clima, luce, sensore finestra con batteria; grafici nascosti. |
+| **Bagno** | Aria, grafico probabilità muffa, termostato, luci; pillole finestra, movimento, occupazione. |
+| **Esterne** (balcone) | Luce balcone, tapparella, luce ingresso; pillole porta ingresso e finestra balcone. |
+| **Disimpegno** | Luce del disimpegno. |
+
+## Home
+
+`rooms/home.yaml`: `mode: only` con le schede del pannello `attention`, `weather`, `people`, `security` e una scheda **Potenza ora** (`$energy.power`) che apre la pagina Consumi. Sono pronte, commentate, `agenda`, `energy` e le schede per entità.
+
+## Pagina Split Settings
+
+Gestione di tre split più il termostato del bagno. URL `/leics/split`.
+
+| Sezione | Contenuto |
+| --- | --- |
+| **Riepilogo** | Split accesi (su 3), temperatura media, stagione, programmi attivi (su 3). |
+| **Stagione** | Pillole Estate e Inverno. La stagione risulta Estate + Inverno, Estate, Inverno o Manuale. |
+| **Ambienti** | Card Soggiorno, Camera, Cameretta, Bagno con temperatura, umidità e stato del clima. Il tocco apre scheda termostato e sensori. |
+| **Porte e finestre** | Conteggio dei contatti aperti; popup con stato e batteria di 5 sensori. |
+| **Temperature e soglie** | Popup con soglie di Inverno o Estate secondo la stagione attiva; in modalità manuale mostra entrambe. |
+| **Timer AC** | Tre timer (Fermo / In corso / In pausa). |
+| **Programmi e automazioni** | Automazioni per stanza, schedulazione, calendario, Arrivo e Partenza. |
+| **Calendario settimanale** | Editor delle fasce orarie di `schedule.programmazione`. |
+
+## Pagina Consumi
+
+| Sezione | Contenuto |
+| --- | --- |
+| **Potenza** | Uso attuale (barra 0–3300 W, evidenziata da 1600 W, con storico), potenza sospesa, costo del mese. Il tocco sull'uso apre il grafico Andamento. |
+| **Controllo carichi** | Interruttore Power Control e blocco `distacco-carichi` per 10 carichi. |
+| **Storico mensile** | Consumi e costi del mese scorso, con dettaglio per gli ultimi 12 mesi. |
+| **Grandi consumatori** | I 10 sensori in watt con consumo più alto, evidenziati sopra 100 W. I sensori di servizio sono esclusi. |
+
+Sono presenti ma commentati i blocchi *Allerta contatore* e le card *Impostazione carichi* / *Allerta contatore*: si riattivano togliendo il `#`.
+
+## Pagina Panoramica
+
+`pages/panoramica.yaml` è una pagina di esempio con tutti i componenti integrati: testo, pezzi della pagina Energia, grafico orario, interruttori rapidi, luci accese, batterie, automazioni, barre di umidità e schede singole. Togli ciò che non serve oppure rimuovila da `site.yaml`.
+
+## Componenti JS
+
+Un modulo esporta `{ name, render(props, ctx) }`. `ctx` fornisce `html`, i dati (`state`, `find`, `query`), le azioni (`call`, `more`, `go`, `popup`) e i pezzi grafici (`ui.kpi`, `ui.row`, `ui.block`, `ui.card`). Con `kind: "block"` va in colonna con le liste, con `kind: "card"` in griglia con le schede.
+
+| Componente | Funzione |
+| --- | --- |
+| **`barre`** | Lista di sensori con barra di avanzamento (`title`, `entities` e/o `query`, `max`). |
+| **`diffusore`** | Scheda per diffusore di essenze: stato, fine del timer, pulsante durata e pulsante colore LED (8 colori da `counter`). |
+| **`sticky-header`** | Intestazione della pagina fissa in alto; il contenuto scorre sotto. Va come primo blocco. Adatta telefono, tablet e desktop; il gradiente di sfondo si cambia con `bg:`. |
+| **`split-popups`** | Popup del clima: Timer AC, Temperature e soglie, Programmi, Stanze, Porte e finestre. |
+| **`split-calendario`** | Editor delle fasce orarie di un `schedule`: aggiungi, togli, salva, annulla. Usa i comandi WebSocket `schedule/list` e `schedule/update`. Inline: `- type: split-calendario`. |
+| **`consumi-popups`** | Popup dei consumi e grafico Andamento. |
+
+## Popup
+
+Si aprono con `tap: { popup: <componente>, part: <parte> }`.
+
+| Popup | Parti |
+| --- | --- |
+| `split` | `timer1`, `timer2`, `timer3`, `temperature`, `programmi`, `stanza` (con `room`: soggiorno, camera, cameretta, bagno), `contatti` |
+| `split-calendario` | editor del calendario settimanale |
+| `consumi` | `andamento`, `carichi`, `allerta`, `mensili`, `costi` |
+
+Dettagli:
+
+- **Timer AC:** scelta split e modalità, durata, −5 / +5 minuti (a timer in corso cambia il tempo rimasto, a timer fermo la durata).
+- **Andamento:** casa, flussi (FV, rete, batteria, auto, tutti opzionali), tessere e storico 6h / 24h / 7g. I sensori si impostano nell'oggetto `CFG` in `consumi-popups.js`.
+- **Carichi:** soglie e tempi, 10 sensori di potenza, 10 interruttori.
+- **Allerta:** selettore kW del contatore, accensione automatica, soglie critica e superata, priorità dei 10 carichi.
+- **Mensili e costi:** valore del mese, giornaliero, prezzo energia e storico di 12 mesi.
+
+## Entità e helper richiesti
+
+Adatta i nomi alla tua casa.
+
+**Clima**
+
+- `climate.soggiorno`, `climate.camera`, `climate.studio`, `climate.termostato_bagno`
+- `input_boolean.on_off_estate`, `on_off_inverno`, `debug_climate_logs`
+- `input_boolean.automazioni_soggiorno`, `_camera`, `_studio`, `automazione_schedulazione_attiva`
+- `input_number.temperatura_target_*`, `temperatura_accensione_*`, `impostazione_temperatura_*` (inverno ed estate)
+- `input_select.ac_list`, `ac_list_2`, `ac_list_3` e `lista_modalita_hvac*`
+- `input_datetime.ac_timer`, `ac_timer_2`, `ac_timer_3`, `accensione_automazioni_split`, `spegnimento_split`
+- `timer.timer_ac_soggiorno`, `_camera`, `_cameretta`
+- `schedule.programmazione` (creato da interfaccia, altrimenti è sola lettura)
+- sensori di temperatura e umidità per stanza; 5 `binary_sensor` Shelly BLU porta/finestra
+
+**Consumi**
+
+- `sensor.energy_power_sh2`, `potenza_carichi_sospesa`, `costo_mese_consumi`, `energy_daily_home`, `energyspenthome`
+- `sensor.year_power_usage_value_01…12`, `year_energy_cost_value_01…12`
+- `input_boolean.attiva_power_control`, `power_automations_alert`
+- `input_number.potenza_massima_ritardato`, `tempo_stop_ritardato`, `potenza_massima_immediato`, `tempo_start`, `attesa_stop`, `attesa_start`, `costo_energia`
+- `input_select.potenza_carichi`, `carico_{n}`, `carico_{n}_potenza`, `carico_{n}_switch` (n da 1 a 10), `selettore_kw_contatore`, `accensione_automatica_carico`
+
+**Diffusore (camera da letto):** `timer.timer_deo`, `button.minuti`, `button.led`, `counter.led_deo`.
+
+## Installazione
+
+Serve Home Assistant **2024.4 o successivo**.
+
+1. Installa il pannello (HACS come repository personalizzato di tipo *Dashboard*, oppure copia a mano il file `.js` in `/config/www/`).
+2. Registralo in `configuration.yaml` e riavvia:
+
+   ```yaml
+   frontend:
+     extra_module_url:
+       - /hacsfiles/HaCasa/hacasa-nova.js
+
+   panel_custom:
+     - name: hacasa-nova
+       url_path: hacasa
+       sidebar_title: LEICS
+       sidebar_icon: hacasa:logo
+       module_url: /hacsfiles/HaCasa/hacasa-nova.js
+   ```
+
+3. Copia `examples/leics` in `/config/www/leics/` (servita come `/local/leics/`).
+4. Ricarica il browser: parte la procedura guidata.
+
+In alternativa il pannello funziona come card (`type: custom:hacasa-nova-card`, vista *Panel*).
+
+## Configurazione
+
+1. Adatta entità e stanze nei file YAML.
+2. Registra pagine, stanze e componenti in `site.yaml`.
+3. Aggiungi le foto delle stanze in `/config/www/images/rooms/` (`soggiorno.jpg`; la home usa `home.jpg`).
+4. Rifinisci da **Altro → Impostazioni**. Le impostazioni sono per utente; quelle scritte in `site.yaml → settings` hanno la precedenza.
+
+## Creare una pagina, una stanza o un componente
+
+**Pagina:** crea `pages/nome.yaml`, aggiungi `nome` a `pages:` e a `menu:` in `site.yaml`, ricarica. URL `/leics/nome`.
+
+**Stanza:** crea `rooms/nome.yaml`, aggiungi la riga in `rooms:` e il nome in `settings.rooms`.
+
+**Componente:** crea `components/nome.js` con `export default { name, render }`, elencalo in `components:` e usalo con `type: nome`. Per un popup aggiungi `popup(pop, c, wrap)` e aprilo con `tap: { popup: nome, part: ... }`. Parti da `barre.js` (il più semplice).
+
+## Permessi e limiti
+
+- Template `{{ }}`, ticker, aggiornamenti e l'editor del calendario richiedono un utente **amministratore**.
+- Il calendario è modificabile solo per `schedule` creati da interfaccia; quelli in YAML sono in sola lettura.
+- Il font Hanken Grotesk viene da Google Fonts; offline si usa il font di sistema.
+- Il pannello è in sviluppo: le versioni possono cambiare comportamento.
+
+## Risoluzione dei problemi
+
+| Problema | Cosa controllare |
+| --- | --- |
+| La pagina non compare | È in `pages:` e in `menu:`? |
+| Il popup non si apre | Il componente è in `components:` e il nome in `popup:` coincide? |
+| Valori `{{ }}` vuoti | L'utente è amministratore? Il template è valido negli strumenti sviluppatore? |
+| "Entità non trovata" | Nome sbagliato o helper non creato. |
+| Calendario non trovato | Utente non amministratore o `schedule` definito in YAML. |
+| Modifiche non visibili | Imposta `reload` o svuota la cache del browser. |
+| Il controllo carichi non agisce | `attiva_power_control` è acceso? Gli helper `carico_{n}_*` sono compilati? |
+| Intestazione fissa con sfondo diverso | Allinea `PLAIN` in `sticky-header.js` o passa `bg:`. |
+
+## Sviluppo
+
 ```
-
-Inside a card the rooms are routed through the URL hash (`#/kitchen`), so the dashboard URL itself never changes.
-
-### 3. Add room photos (optional)
-
-Put a photo per room in `/config/www/images/rooms/`, named after the area: `Living room` → `living-room.jpg` (`.jpeg`, `.png` and `.webp` work too). The home view uses `home.jpg`. You can also set a picture on the area in Home Assistant, or choose a photo per page in the panel settings. Rooms without a photo get a calm gradient.
-
-That's it. Everything else lives in the panel: **More → HaCasa settings**.
-
-> 💡 **For the best experience**, make HaCasa Nova your start page and hide Home Assistant's sidebar. Both are one click per user; see [Best experience](https://damianeickhoff.github.io/HaCasa/best-experience/) in the docs, which also has tips for wall tablets.
-
-## Documentation
-
-The full guide is at **[damianeickhoff.github.io/HaCasa](https://damianeickhoff.github.io/HaCasa/)**: installation, the setup wizard, every card and its settings, the built-in pages, the optional theme for the rest of Home Assistant, and troubleshooting.
-
-## Good to know
-
-- **Admin features.** Template cards and your own ticker lines use Home Assistant's template renderer, installing updates calls `update.install`, and the System page asks the Supervisor for host info. These need an administrator account; for other users those parts stay empty.
-- **Fonts.** The panel uses [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) from Google Fonts. Without internet access it falls back to the system font.
-- **Languages.** Follows your Home Assistant language; see the [list of languages](https://damianeickhoff.github.io/HaCasa/extras/#language). Other languages fall back to English. Translations are welcome: each language is one file in [`src/lang/`](https://github.com/damianeickhoff/HaCasa/tree/main/src/lang), see [CONTRIBUTING](https://github.com/damianeickhoff/HaCasa/blob/main/CONTRIBUTING.md#translations).
-
-## Community
-
-- **Chat:** join the [HaCasa Discord](https://discord.gg/2Xgtqm8Xmw) for quick questions, beta testing and sharing your setup
-- **Questions and help:** [Discussions → Q&A](https://github.com/damianeickhoff/HaCasa/discussions/categories/q-a)
-- **Show your setup:** [Discussions → Show and tell](https://github.com/damianeickhoff/HaCasa/discussions/categories/show-and-tell)
-- **Ideas:** [Discussions → Ideas](https://github.com/damianeickhoff/HaCasa/discussions/categories/ideas)
-- **Bugs:** [open an issue](https://github.com/damianeickhoff/HaCasa/issues/new/choose); known issues are in [#158](https://github.com/damianeickhoff/HaCasa/issues/158)
-- **Want to help?** See [CONTRIBUTING.md](https://github.com/damianeickhoff/HaCasa/blob/main/CONTRIBUTING.md)
-
-## HaCasa v2 (legacy)
-
-The original button-card based HaCasa is kept on the [`legacy`](https://github.com/damianeickhoff/HaCasa/tree/legacy) branch, with its releases up to v2.1.3. It is no longer maintained.
-
-## Development
-
-```bash
 npm install
-npm run watch            # rebuilds dev/build/hacasa-nova.js on every change
-npx http-server .. -p 8097 -c-1
-# open http://localhost:8097/<this folder>/dev/index.html
-npm run deploy:dev       # a dev panel in your own Home Assistant, next to the HACS one
+npm run watch        # ricompila dev/build/hacasa-nova.js a ogni modifica
+npm run deploy:dev   # pannello di sviluppo nel tuo Home Assistant
 ```
 
-`dev/index.html` runs the panel outside Home Assistant against a mock home (`dev/mock-hass.js`); add `?lang=nl` for Dutch. `dev/card.html?fresh` shows the card wrapper with the first-run wizard. Icons are drawn by `dev/make-icons.mjs` and inlined into the bundle by `build.mjs`. See the [development guide](https://damianeickhoff.github.io/HaCasa/development/) for more.
+`dev/index.html` esegue il pannello fuori da Home Assistant con una casa simulata (`dev/mock-hass.js`). Le icone sono disegnate da `dev/make-icons.mjs`. La documentazione è generata con `mkdocs.yml`; le modifiche sono in [CHANGELOG.md](CHANGELOG.md).
 
-## Credits
+## Contribuire, crediti e licenza
 
-- **Design:** [Homio](https://github.com/iamtherufus/Homio) by [iamtherufus](https://github.com/iamtherufus). HaCasa Nova would not look the way it does without it.
-- **HaCasa:** created by [Damian Eickhoff](https://github.com/damianeickhoff). HaCasa logo by [Fredrik Persson](https://github.com/fredrikpersson92).
-- **Built with** [Lit](https://lit.dev). Icons are original, drawn for this project.
-- **Made with AI assistance.** HaCasa Nova was written together with an AI coding assistant ([Claude Code](https://claude.com/claude-code)). The design decisions, the testing and the maintenance are mine; much of the code was written by the AI under my direction, which is why you'll see it credited in the commit history. It is also what made bringing HaCasa back possible at all.
-- **And the community**, who kept asking about HaCasa long after it went quiet. This one is for you. 💜
+Issues e Pull Request sono benvenute: vedi [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md).
 
-## License
+- **Design:** [Homio](https://github.com/iamtherufus/Homio) di iamtherufus.
+- **HaCasa / HaCasa Nova:** [Damian Eickhoff](https://github.com/damianeickhoff). Logo di Fredrik Persson.
+- **LEICS:** pagine, stanze, componenti e adattamenti di [luke1699](https://github.com/luke1699).
+- Costruito con [Lit](https://lit.dev). Realizzato anche con l'aiuto di assistenti AI.
 
-[MIT](https://github.com/damianeickhoff/HaCasa/blob/main/LICENSE). The Homio design credit and the license notices of what is bundled are in [NOTICE.md](https://github.com/damianeickhoff/HaCasa/blob/main/NOTICE.md).
+Licenza [MIT](LICENSE). I crediti Homio e le licenze dei componenti inclusi sono in [NOTICE.md](NOTICE.md).
