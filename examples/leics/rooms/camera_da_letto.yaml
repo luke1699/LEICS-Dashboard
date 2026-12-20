@@ -1,0 +1,61 @@
+# only = esattamente queste schede, nell'ordine di "order" delle impostazioni.
+mode: only
+
+hide:
+  - light.neopixel_light_2
+  - switch.status_led_2
+  - switch.camera_luca_echo_dot_di_seahouse2_amazon_kids
+  - binary_sensor.le_3sens_v2_iot_ld1115h_movement_2
+  - binary_sensor.le_3sens_v2_iot_ld1115h_occupancy_or_movement_2
+  - light.led_letto_camera_luca
+
+pills:
+  - id: pmwgea334
+    text: "Presenza"
+    icon: hacasa:person
+    entity: binary_sensor.le_3sens_v2_iot_ld1115h_occupancy_or_movement_2
+    visEntity: binary_sensor.le_3sens_v2_iot_ld1115h_occupancy_or_movement_2
+    visOp: ne
+    visValue: Assente
+    tplVisibleInvert: true
+  - id: pmwgec2a7
+    text: "Movimento"
+    icon: hacasa:motion
+    entity: binary_sensor.le_3sens_v2_iot_ld1115h_movement_2
+    visEntity: binary_sensor.le_3sens_v2_iot_ld1115h_movement_2
+    visOp: ne
+    visValue: Assente
+    tplVisibleInvert: true
+  - id: pmwgec2a8
+    text: "Finestra Camera"
+    icon: hacasa:window-open
+    entity: binary_sensor.shelly_blu_door_window_adb1_window
+    visEntity: binary_sensor.shelly_blu_door_window_adb1_window
+    visOp: ne
+    visValue: Chiuso
+    tplVisibleInvert: true
+
+cards:
+  - air
+  - climate.camera
+  - light.luce_camera
+  - light.led_letto_camera_luca
+  - media_player.tv_lg_camera
+  
+#Diffusore: Timer = button.minuti · LED = button.led (colore da counter.led_deo)
+  - type: diffusore
+    name: Diffusore
+    timer: timer.timer_deo
+    timer_button: button.minuti
+    led_button: button.led
+    led_counter: counter.led_deo
+    icon: mdi:scent
+  # ---------- dalla vista Lovelace "camera": tolte il commento (#) per rimetterle ----------
+  #- { type: card, entity: sensor.prob_muffa_camera, name: Formazione muffa, icon: mdi:virus }
+  #- { entity: timer.timer_ac_camera, name: Timer AC }
+  # - { entity: input_boolean.automazioni_camera, name: Automazioni camera, icon: mdi:robot-outline }
+  # - { entity: media_player.echo_dot_di_seahouse2, name: Echo Dot }
+  # - { entity: binary_sensor.shelly_blu_door_window_adb1_window, name: Finestra camera }
+  - { type: card, entity: sensor.iphone_15_pro_luca_battery_level, name: iPhone Luca, label: "[[ sensor.iphone_15_pro_luca_battery_state ]]", icon: mdi:cellphone, decimals: 0 }
+  - { type: card, entity: sensor.ipad_pro_11_di_luca_battery_level, name: iPad Luca, label: "[[ sensor.ipad_pro_11_di_luca_battery_state ]]", icon: mdi:tablet, decimals: 0 }
+

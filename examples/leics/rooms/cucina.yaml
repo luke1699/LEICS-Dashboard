@@ -1,0 +1,32 @@
+# Le schede di una stanza. Il nome della voce in site.yaml (qui "cucina") è l'id, lo slug o il nome dell'area.
+mode: append
+
+hide:
+  - light.shellyrgbw2_e868e7f3901b
+  - device:3ebbb57cf57901892fcb48ff9227e5da
+  - device:8d631c2a51532949066a96dcd8e75ce0
+  - device:switch.03_clima_switch
+
+# pillole di stato sotto il titolo (stesse chiavi dell'export JSON)
+pills:
+  - id: pmwgejdvu
+    text: ""
+    icon: hacasa:window_open
+    entity: binary_sensor.shelly_blu_door_window_17a0_window
+    visEntity: binary_sensor.shelly_blu_door_window_17a0_window
+    visOp: ne
+    visValue: Chiusa
+    tplVisibleInvert: true
+
+cards:
+  - { entity: light.luce_cucina, name: Luce Cucina }
+  - { entity: "device:8bbb717a0421f625d88b873eff778456", name: Forno, visEntity: sensor.forno_assorbimento, tplVisibleInvert: true, tap: none }
+  - { entity: "device:aa139af9067b965343d927f52f3e8b0f", name: Induzione, tplVisibleInvert: true, tap: none }
+  - { entity: "device:16c033aaf89ea7bd573459519a42179f", name: Lavatrice, tplVisibleInvert: true, tap: none }
+  - { entity: switch.microonde, tap: none }
+  #- switch.shelly_1_pm_iot_72b592_shelly_1pm
+  #- switch.shelly_1_pm_iot_e4e7a6_shelly_1pm
+  #- switch.shelly_plus_1pm_relay
+  #- { entity: switch.shelly_4_pro_pm_seahouse_2_switch_0, power: sensor.01_prese_power }
+  #- { entity: switch.shelly_4_pro_pm_seahouse_2_switch_1, power: sensor.shelly_4_pro_pm_seahouse_2_switch_1_power, visEntity: sensor.02_luci_power, tplVisibleInvert: true }
+  #- { entity: switch.03_clima_switch, power: sensor.03_clima_power, tplVisibleInvert: true }

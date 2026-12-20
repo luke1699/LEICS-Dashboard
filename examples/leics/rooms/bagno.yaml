@@ -1,0 +1,40 @@
+mode: append
+
+hide:
+  - light.neopixel_light_3
+  - switch.status_led_3
+  - binary_sensor.le_3sens_v2_iot_ld1115h_occupancy_or_movement_3
+  - binary_sensor.le_3sens_v2_iot_ld1115h_movement_3
+
+pills:
+  - id: pmwfn7tp2
+    icon: hacasa:window_open
+    text: Finestra Bagno
+    entity: binary_sensor.shelly_blu_door_window_919e_window
+    visEntity: binary_sensor.shelly_blu_door_window_919e_window
+    visOp: ne
+    visValue: Chiusa
+    tplVisibleInvert: true
+  - id: pmwfn96nw
+    icon: hacasa:motion
+    text: Movimento Bagno
+    entity: binary_sensor.le_3sens_v2_iot_ld1115h_movement_3
+    visEntity: binary_sensor.le_3sens_v2_iot_ld1115h_movement_3
+    visOp: ne
+    visValue: Assente
+    tplVisibleInvert: true
+  - id: pmwfnapxm
+    icon: hacasa:person
+    text: Occupazione Bagno
+    entity: binary_sensor.le_3sens_v2_iot_ld1115h_occupancy_or_movement_3
+    visEntity: binary_sensor.le_3sens_v2_iot_ld1115h_occupancy_or_movement_3
+    visOp: ne
+    visValue: Assente
+    tplVisibleInvert: true
+
+cards:
+  - air
+  - graph:grmwfnezly          # definito in site.yaml → settings.graphs
+  - climate.termostato_bagno
+  - light.luce_specchio
+  - light.luce_bagno

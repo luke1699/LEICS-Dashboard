@@ -1,0 +1,29 @@
+mode: append
+
+title: Esterne
+
+hide:
+  - device:080287f4340020f21ee28aca4d3faf40
+
+pills:
+  - id: pmwfo548n
+    text: Porta Ingresso
+    icon: hacasa:window_open
+    entity: binary_sensor.shelly_blu_door_window_028d_window
+    visEntity: binary_sensor.shelly_blu_door_window_dc2b_window
+    visOp: ne
+    visValue: Chiuso
+    tplVisibleInvert: true
+  - id: pmwfo7ha3
+    text: Finestra Balcone
+    icon: hacasa:window_open
+    entity: binary_sensor.shelly_blu_door_window_dc2b_window
+    visEntity: binary_sensor.shelly_blu_door_window_dc2b_window
+    visOp: ne
+    visValue: Chiuso
+    tplVisibleInvert: true
+
+cards:
+  - light.luce_balcone
+  - { entity: cover.shelly_2_5_blind, icon: "hacasa:blinds", tplVisibleInvert: true }
+  - light.luce_ingresso

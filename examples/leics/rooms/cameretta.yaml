@@ -1,0 +1,25 @@
+mode: append
+
+hide:
+  - switch.le_aiq_iot_3_511d74_status_led
+  - light.led_libreria
+  - light.le_aiq_iot_3_511d74_neopixel_light
+  - graph:grmwfmhhoa
+  - graph:grmwfmiiru
+
+pills:
+  - id: pmwikjn47
+    text: "Fibestra Cameretta"
+    icon: hacasa:window_open
+    entity: binary_sensor.shelly_blu_door_window_2fb4_window
+    visEntity: binary_sensor.shelly_blu_door_window_2fb4_window
+    visOp: ne
+    visValue: Chiuso
+    tplVisibleInvert: true
+
+cards:
+  # "air" compare solo con il sensore IAQ della cameretta (impostazione valida per tutte le stanze)
+  - { entity: air, visEntity: sensor.le_aiq_iot_3_511d74_le_aiq_iot_3_iaq, tplVisibleInvert: true }
+  - climate.studio
+  - light.luce_cameretta
+  - { entity: binary_sensor.shelly_blu_door_window_2fb4_window, tap: none, hold: none, showBattery: true }
