@@ -17,6 +17,7 @@ sub: >-
 
 blocks:
   # ---------- riepilogo (le hacasa_metric) ----------
+  - type: sticky-header
   - type: kpis
     items:
       - label: Attivi

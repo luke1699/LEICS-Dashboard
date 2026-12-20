@@ -1,5 +1,6 @@
 # Pagina "Consumi" con il controllo carichi (dalla plancia "Impostazioni Energia").
 # Va in /config/www/leics/pages/consumi.yaml. Nessuna build: salva e ricarica.
+# Richiede components/energy-flow.js, components/consumi-popups.js (e distacco-carichi.js) elencati in site.yaml → components:
 
 title: Consumi
 description: potenza, controllo carichi, impostazioni
@@ -8,6 +9,18 @@ ha: /energy
 sub: "[[ sensor.energy_power_sh2 | 0 ]] W · [[ sensor.costo_mese_consumi | 2 ]] € questo mese"
 
 blocks:
+  # ---------- flussi di energia (scena animata, components/energy-flow.js) ----------
+  # I nodi senza entità non compaiono nella scena. Se `grid` manca, la rete è calcolata (casa − sole + batteria).
+  - type: energy-flow
+    home: sensor.energy_power_sh2          # consumo casa
+    grid_positive: import                  # + = prelievo dalla rete
+    max: 3300                              # W a cui i flussi corrono alla massima velocità (come la barra dei kpis)
+    #solar: sensor.…                        # produzione fotovoltaico
+    #grid: sensor.…                         # potenza rete, se hai un sensore dedicato
+    #battery: { power: sensor.…, soc: sensor.…, positive: charge }   # charge = + è carica · discharge = + è scarica
+    #ev: { soc: sensor.…, power: sensor.…, plug: binary_sensor.…, tracker: device_tracker.… }   # tracker: fuori casa → "Fuori casa"
+    #sun: sun.sun                           # giorno/notte (già il predefinito)
+
   # ---------- potenza (al posto dei due flex-horseshoe) ----------
   - type: kpis
     items:
@@ -41,12 +54,10 @@ blocks:
     title: Power control
     items:
       - { entity: input_boolean.attiva_power_control, name: Attiva Power Control, icon: mdi:power-plug-battery-outline }
-      - { entity: input_boolean.impostazioni_power_control, name: Mostra impostazioni carichi, icon: mdi:tune-variant }
-  - type: list
-    title: Allerta contatore
-    items:
-      - { entity: input_boolean.power_automations_alert, name: Allerta contatore, icon: mdi:alert-outline }
-      - { entity: input_boolean.impostazioni_energy_control, name: Mostra impostazioni allerta, icon: mdi:tune-variant }
+  #- type: list
+  #  title: Allerta contatore
+  #  items:
+  #    - { entity: input_boolean.power_automations_alert, name: Allerta contatore, icon: mdi:alert-outline }
 
   # Tre tessere che aprono i popup (soglie, sensori di potenza, interruttori dei 10 carichi).
   # Il componente accetta entity_id oppure nomi; {n} = numero del carico.
@@ -61,86 +72,47 @@ blocks:
       - { name: input_number.tempo_start, icon: mdi:timer-sand }
       - { name: input_number.attesa_stop, icon: mdi:timer-sand }
       - { name: input_number.attesa_start, icon: mdi:timer-sand }
-    power: "input_select.carico_{n}_potenza"
+    power: "input_select.carico_{n}_potenza"    
     switches: "input_select.carico_{n}_switch"
     slots: 10
 
-  # ---------- impostazioni carichi: visibili con "Mostra impostazioni carichi" acceso
-  #            (come il pop-up bubble-card #impostazionienergia) ----------
-  - type: section
-    title: Impostazione carichi
-    visible: { entity: input_boolean.impostazioni_power_control, state: "on" }
-    blocks:
-      - type: list
-        title: Soglie e tempi
-        items:
-          - { entity: input_select.potenza_carichi, name: Potenza casa, icon: mdi:lightning-bolt }
-          - { entity: input_number.potenza_massima_ritardato, icon: mdi:chart-bell-curve }
-          - { entity: input_number.tempo_stop_ritardato, icon: mdi:timer-sand }
-          - { entity: input_number.potenza_massima_immediato, icon: mdi:chart-bell-curve }
-          - { entity: input_number.tempo_start, icon: mdi:timer-sand }
-          - { entity: input_number.attesa_stop, icon: mdi:timer-sand }
-          - { entity: input_number.attesa_start, icon: mdi:timer-sand }
-      - type: list
-        title: Sensori potenza carichi
-        items:
-          - { entity: input_select.carico_1_potenza, icon: mdi:numeric-1-circle }
-          - { entity: input_select.carico_2_potenza, icon: mdi:numeric-2-circle }
-          - { entity: input_select.carico_3_potenza, icon: mdi:numeric-3-circle }
-          - { entity: input_select.carico_4_potenza, icon: mdi:numeric-4-circle }
-          - { entity: input_select.carico_5_potenza, icon: mdi:numeric-5-circle }
-          - { entity: input_select.carico_6_potenza, icon: mdi:numeric-6-circle }
-          - { entity: input_select.carico_7_potenza, icon: mdi:numeric-7-circle }
-          - { entity: input_select.carico_8_potenza, icon: mdi:numeric-8-circle }
-          - { entity: input_select.carico_9_potenza, icon: mdi:numeric-9-circle }
-          - { entity: input_select.carico_10_potenza, icon: mdi:numeric-10-circle }
-      - type: list
-        title: Interruttori carichi
-        items:
-          - { entity: input_select.carico_1_switch, icon: mdi:numeric-1-circle }
-          - { entity: input_select.carico_2_switch, icon: mdi:numeric-2-circle }
-          - { entity: input_select.carico_3_switch, icon: mdi:numeric-3-circle }
-          - { entity: input_select.carico_4_switch, icon: mdi:numeric-4-circle }
-          - { entity: input_select.carico_5_switch, icon: mdi:numeric-5-circle }
-          - { entity: input_select.carico_6_switch, icon: mdi:numeric-6-circle }
-          - { entity: input_select.carico_7_switch, icon: mdi:numeric-7-circle }
-          - { entity: input_select.carico_8_switch, icon: mdi:numeric-8-circle }
-          - { entity: input_select.carico_9_switch, icon: mdi:numeric-9-circle }
-          - { entity: input_select.carico_10_switch, icon: mdi:numeric-10-circle }
+  # ---------- impostazioni e storico: card che aprono i pop-up (components/consumi-popups.js) ----------
+  #- type: heading
+  #  text: Impostazioni
+  #- { type: card, name: Impostazione carichi, value: Soglie, label: sensori e interruttori, icon: mdi:tune-variant, highlight: { entity: input_boolean.attiva_power_control, state: "on" }, tap: { popup: consumi, part: carichi } }
+  #- { type: card, name: Allerta contatore, value: Soglie, label: priorità carichi, icon: mdi:alert-outline, highlight: { entity: input_boolean.power_automations_alert, state: "on" }, tap: { popup: consumi, part: allerta } }
 
-  # ---------- impostazioni allerta: visibili con "Mostra impostazioni allerta" acceso
-  #            (come il pop-up #impostazionienergiacpntrol) ----------
-  - type: section
-    title: Impostazioni allerta contatore
-    visible: { entity: input_boolean.impostazioni_energy_control, state: "on" }
-    blocks:
-      - type: list
-        title: Contatore
-        items:
-          - { entity: input_select.selettore_kw_contatore, name: Selettore kW, icon: mdi:meter-electric-outline }
-          - { entity: input_select.accensione_automatica_carico, name: Accensione automatica, icon: mdi:power-cycle }
-          - { entity: input_boolean.power_automations_active_power_critical_status_alert, icon: mdi:alert-octagon-outline }
-          - { entity: input_boolean.power_automations_active_power_exceeded_status_alert, icon: mdi:alert-outline }
-          - { entity: input_number.power_automations_wait_active_power_alert, icon: mdi:timer-sand }
-          - { entity: input_number.power_automations_active_power_critical_alert, icon: mdi:chart-bell-curve }
-          - { entity: input_number.power_automations_active_power_exceeded_alert, icon: mdi:chart-bell-curve }
-      - type: list
-        title: Priorità carichi
-        items:
-          - { entity: input_select.carico_1, icon: mdi:numeric-1-circle }
-          - { entity: input_select.carico_2, icon: mdi:numeric-2-circle }
-          - { entity: input_select.carico_3, icon: mdi:numeric-3-circle }
-          - { entity: input_select.carico_4, icon: mdi:numeric-4-circle }
-          - { entity: input_select.carico_5, icon: mdi:numeric-5-circle }
-          - { entity: input_select.carico_6, icon: mdi:numeric-6-circle }
-          - { entity: input_select.carico_7, icon: mdi:numeric-7-circle }
-          - { entity: input_select.carico_8, icon: mdi:numeric-8-circle }
-          - { entity: input_select.carico_9, icon: mdi:numeric-9-circle }
-          - { entity: input_select.carico_10, icon: mdi:numeric-10-circle }
+  - type: heading
+    text: Storico mensile
+  - { type: card, entity: sensor.year_power_usage_value_01, name: Consumi mensili, label: mese scorso, icon: mdi:flash, decimals: 0, tap: { popup: consumi, part: mensili } }
+  - { type: card, entity: sensor.year_energy_cost_value_01, name: Costi mensili, label: mese scorso, icon: mdi:cash-multiple, decimals: 2, tap: { popup: consumi, part: costi } }
+
+  # ---------- chi consuma adesso ----------
+  #- type: list
+  #  title: Grandi consumatori
+  #  meta: count
+  #  query: { domain: sensor, unit: W, min: 0.1, sort: -value, limit: 10, exclude: [sensor.energy_power_sh2, sensor.potenza_carichi_sospesa] }
+  #  row: { icon: mdi:power-plug-outline, decimals: 0, highlight: { above: 100 } }
+
 
   # ---------- chi consuma adesso ----------
   - type: list
     title: Grandi consumatori
     meta: count
-    query: { domain: sensor, unit: W, min: 0.1, sort: -value, limit: 10, exclude: [sensor.energy_power_sh2, sensor.potenza_carichi_sospesa] }
+    query:
+      domain: sensor
+      unit: W
+      min: 0.1
+      sort: -value
+      limit: 10
+      exclude:
+        - sensor.energy_power_sh2
+        - sensor.potenza_carichi_sospesa
+        - sensor.potenza_massima_immediato
+        - sensor.potenza_massima_ritardato
+        - sensor.potenza_carichi_virtuale
+        - sensor.potenza_carichi_virtuale_2
+        - sensor.potenza
+        - sensor.power_production_next_12hours
+        - sensor.myups_potenza_reale_attuale
     row: { icon: mdi:power-plug-outline, decimals: 0, highlight: { above: 100 } }
